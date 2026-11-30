@@ -3,7 +3,6 @@ services:
     name: telegram-game-bot
     runtime: python
     plan: starter
-    numInstances: 1
     buildCommand: pip install -r requirements.txt
     startCommand: python bot.py
     envVars:

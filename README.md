@@ -15,7 +15,7 @@ All points are in-memory demo points. They are not Telegram Stars, have no cash 
 ## Deploy on Render
 
 1. Create a bot with [@BotFather](https://t.me/BotFather) if you have not already, and copy its token. **Never commit the token or paste it into a public issue or chat.** If it has been exposed, revoke it with BotFather and generate a new one.
-2. In Render, choose **New → Blueprint**, connect this GitHub repository, and select the `main` branch. Render reads `render.yaml` at the repository root and creates a background worker.
+2. In Render, choose **New → Blueprint**, connect this GitHub repository, and select the `copilot/telegram-bot-deployment` branch (or merge this branch into `main` and deploy `main`). Render reads `render.yaml` and creates a background worker.
 3. In the new service's **Environment** settings, add `BOT_TOKEN` with the current token from BotFather. Do not put the value in `render.yaml` or GitHub.
 4. Save the environment variable and deploy. Check the Render service logs for `Starting Telegram bot polling` and confirm there are no authentication or polling errors.
 5. Find the bot username in BotFather and open `https://t.me/<bot_username>`, then send `/start`.
@@ -30,7 +30,7 @@ Requires Python 3.10 or newer.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
