@@ -11,7 +11,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from dotenv import load_dotenv
 
 load_dotenv()
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 router = Router()
@@ -53,6 +53,7 @@ def rps_keyboard() -> InlineKeyboardMarkup:
 
 @router.message(Command("start"))
 async def start(message: Message) -> None:
+    logger.info("Received /start from Telegram user %s", message.from_user.id if message.from_user else "unknown")
     await message.answer(
         "🎮 Welcome! Choose a free mini-game below.\n\n"
         "Points are for fun only: they are not Telegram Stars, have no cash value, "
@@ -189,8 +190,15 @@ async def main() -> None:
 
     bot = Bot(token=token)
     try:
-        logger.info("Starting Telegram bot polling")
+        # getUpdates cannot run while a webhook is configured. Clear any old webhook
+        # without dropping queued updates before starting long polling.
+        await bot.delete_webhook(drop_pending_updates=False)
+        identity = await bot.get_me()
+        logger.info("Starting polling for @%s (id=%s)", identity.username, identity.id)
         await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
+    except Exception:
+        logger.exception("Telegram bot polling stopped due to an error")
+        raise
     finally:
         await bot.session.close()
 
